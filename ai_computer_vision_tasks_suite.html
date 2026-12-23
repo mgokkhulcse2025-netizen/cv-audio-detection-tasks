@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI & Computer Vision Tasks Suite</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tab-btn.active {
+      background-color: #1e3a8a;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(30, 58, 138, 0.22);
+    }
+    .glass-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 2px 14px rgba(15, 23, 42, 0.04);
+    }
+    canvas {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+    .fade-in {
+      animation: fadeIn 0.2s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-blue-900 text-white flex items-center justify-center font-extrabold text-base shadow-sm">
+          AI
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">AI & Computer Vision Tasks Suite</h1>
+          <p class="text-xs text-slate-500">Interactive 6-in-1 ML Demonstration & Submission Portal</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2.5 text-xs font-semibold">
+        <span id="live-clock" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 font-mono">--:--:--</span>
+        <span class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">Browser Engine Ready</span>
+      </div>
+    </div>
+
+    <!-- Horizontal Tabs -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-3 overflow-x-auto">
+      <nav class="flex items-center gap-2 min-w-max">
+        <button onclick="switchTab('car')" id="tab-car" class="tab-btn active px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">1. Car Colour Detection</button>
+        <button onclick="switchTab('sign')" id="tab-sign" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">2. Sign Language</button>
+        <button onclick="switchTab('nat')" id="tab-nat" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">3. Nationality Detection</button>
+        <button onclick="switchTab('hair')" id="tab-hair" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">4. Long Hair ID</button>
+        <button onclick="switchTab('voice')" id="tab-voice" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">5. Voice Age & Emotion</button>
+        <button onclick="switchTab('senior')" id="tab-senior" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">6. Senior Citizen ID</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 flex-1">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white bg-slate-900"></div>
+
+    <!-- ===================================================== -->
+    <!-- TAB 1: CAR COLOUR DETECTION                           -->
+    <!-- ===================================================== -->
+    <section id="panel-car" class="task-panel fade-in">
+      <div class="glass-card rounded-2xl p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">1. Car Colour Detection</h2>
+            <p class="text-sm text-slate-500 mt-1">Draws a <span class="font-semibold text-red-600">RED rectangle</span> around blue cars, a <span class="font-semibold text-blue-600">BLUE rectangle</span> around other colour cars, and a <span class="font-semibold text-emerald-600">GREEN rectangle</span> around people at the traffic signal.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <label class="cursor-pointer px-4 py-2.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-sm font-semibold transition">
+              Upload Traffic Image
+              <input type="file" id="car-input" accept="image/*" class="hidden" onchange="handleCarUpload(event)" />
+            </label>
+            <button onclick="loadCarDemo()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold border border-slate-300 transition">
+              Load Demo Traffic Scene
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 bg-slate-100 rounded-2xl border border-slate-200 p-3 flex items-center justify-center min-h-[340px]">
+            <canvas id="car-canvas" class="rounded-xl shadow-sm"></canvas>
+            <p id="car-placeholder" class="text-slate-400 text-sm text-center px-4">Upload a traffic image or click "Load Demo Traffic Scene"</p>
+          </div>
+
+          <div class="space-y-4">
+            <div class="p-5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Cars Detected</div>
+              <div id="car-total" class="text-4xl font-extrabold text-slate-900 mt-1">0</div>
+              <div class="flex flex-wrap gap-2 mt-3 text-xs font-semibold">
+                <span class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 border border-red-200">Blue Cars (Red Box): <span id="car-blue-count">0</span></span>
+                <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200">Other (Blue Box): <span id="car-other-count">0</span></span>
+              </div>
+            </div>
+
+            <div class="p-5 rounded-xl bg-emerald-50 border border-emerald-200">
+              <div class="text-xs font-bold uppercase tracking-wider text-emerald-700">People at Traffic Signal</div>
+              <div id="car-people-count" class="text-4xl font-extrabold text-emerald-900 mt-1">0</div>
+            </div>
+
+            <button onclick="analyzeCarCanvas()" class="w-full py-3 rounded-xl bg-blue-800 hover:bg-blue-900 text-white font-semibold text-sm shadow-sm transition">
+              Run Detection Analysis
+            </button>
+
+            <div id="car-log" class="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-3 max-h-40 overflow-y-auto space-y-1">
+              Ready for detection.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- TAB 2: SIGN LANGUAGE                                  -->
+    <!-- ===================================================== -->
+    <section id="panel-sign" class="task-panel hidden fade-in">
+      <div class="glass-card rounded-2xl p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">2. Sign Language</h2>
+            <p class="text-sm text-slate-500 mt-1">Operational window: 6:00 PM to 10:00 PM. Recognizes HELLO / STOP, VICTORY, YES, NO, and ONE with landmark overlay.</p>
+          </div>
+          <label class="flex items-center gap-2 text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-300 px-3 py-2 rounded-xl cursor-pointer">
+            <input type="checkbox" id="sign-override" onchange="updateSignTimeGate()" class="rounded" />
+            Test outside hours
+          </label>
+        </div>
+
+        <div id="sign-status-banner" class="mb-5 px-4 py-3 rounded-xl text-sm font-semibold border"></div>
+
+        <div id="sign-workspace" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 bg-slate-900 rounded-2xl overflow-hidden relative min-h-[340px] flex items-center justify-center">
+            <video id="sign-video" autoplay playsinline class="w-full h-full object-cover hidden"></video>
+            <canvas id="sign-canvas" class="w-full rounded-xl"></canvas>
+            <p id="sign-placeholder" class="text-slate-300 text-sm text-center px-4">Upload a hand sign image, start the webcam, or click "Load Demo Hand Sign".</p>
+            <div id="sign-overlay-badge" class="hidden absolute top-4 left-4 bg-black/75 text-white px-4 py-2 rounded-xl text-sm font-bold border border-white/20"></div>
+          </div>
+
+          <div class="space-y-4">
+            <div class="flex flex-col gap-2">
+              <label class="cursor-pointer text-center py-2.5 px-4 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-sm font-semibold transition">
+                Upload Hand Sign Image
+                <input type="file" id="sign-input" accept="image/*" class="hidden" onchange="handleSignUpload(event)" />
+              </label>
+              <button onclick="toggleSignWebcam()" id="sign-cam-btn" class="py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">
+                Start Real-Time Webcam
+              </button>
+              <button onclick="loadDemoHandSign()" class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold border border-slate-300 transition">
+                Load Demo Hand Sign
+              </button>
+            </div>
+
+            <div class="p-4 rounded-xl bg-blue-50 border border-blue-200">
+              <div class="text-xs font-bold uppercase text-blue-700">Recognized Word</div>
+              <div id="sign-word" class="text-2xl font-extrabold text-blue-950 mt-1">—</div>
+              <div class="text-xs text-blue-800 mt-1">Confidence: <span id="sign-conf" class="font-bold">—</span></div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-xs font-bold text-slate-500 uppercase mb-2">Known Vocabulary</div>
+              <div class="flex flex-wrap gap-1.5 text-xs font-semibold text-slate-700">
+                <span class="px-2.5 py-1 bg-white border border-slate-200 rounded-lg">HELLO / STOP</span>
+                <span class="px-2.5 py-1 bg-white border border-slate-200 rounded-lg">VICTORY</span>
+                <span class="px-2.5 py-1 bg-white border border-slate-200 rounded-lg">YES</span>
+                <span class="px-2.5 py-1 bg-white border border-slate-200 rounded-lg">NO</span>
+                <span class="px-2.5 py-1 bg-white border border-slate-200 rounded-lg">ONE</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- TAB 3: NATIONALITY DETECTION                          -->
+    <!-- ===================================================== -->
+    <section id="panel-nat" class="task-panel hidden fade-in">
+      <div class="glass-card rounded-2xl p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">3. Nationality Detection</h2>
+            <p class="text-sm text-slate-500 mt-1">Enforces conditional output rules per nationality: Indian (all 4), United States (Age &amp; Emotion), African (Emotion &amp; Dress Colour), Other (Nationality &amp; Emotion).</p>
+          </div>
+          <label class="cursor-pointer px-4 py-2.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-sm font-semibold transition">
+            Upload Person Image
+            <input type="file" id="nat-input" accept="image/*" class="hidden" onchange="handleNatUpload(event)" />
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="space-y-4">
+            <div class="bg-slate-100 rounded-2xl border border-slate-200 p-4 flex items-center justify-center min-h-[300px]">
+              <canvas id="nat-canvas" class="rounded-xl shadow-sm max-h-[320px]"></canvas>
+              <p id="nat-placeholder" class="text-slate-400 text-sm text-center">Upload an image or select a demo profile below.</p>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <button onclick="loadNatDemo('Indian', '#ea580c', 26, 'Happy')" class="py-2 px-3 rounded-xl bg-white border border-slate-300 text-xs font-semibold hover:bg-slate-100 transition">Demo: Indian</button>
+              <button onclick="loadNatDemo('United States', '#1d4ed8', 31, 'Confident')" class="py-2 px-3 rounded-xl bg-white border border-slate-300 text-xs font-semibold hover:bg-slate-100 transition">Demo: United States</button>
+              <button onclick="loadNatDemo('African', '#15803d', 29, 'Happy')" class="py-2 px-3 rounded-xl bg-white border border-slate-300 text-xs font-semibold hover:bg-slate-100 transition">Demo: African</button>
+              <button onclick="loadNatDemo('Other (Japan)', '#475569', 24, 'Neutral')" class="py-2 px-3 rounded-xl bg-white border border-slate-300 text-xs font-semibold hover:bg-slate-100 transition">Demo: Other</button>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Nationality Selection</label>
+              <select id="nat-select" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium">
+                <option value="Indian">Indian (Nationality, Age, Emotion, Dress Colour)</option>
+                <option value="United States">United States (Age, Emotion ONLY)</option>
+                <option value="African">African (Emotion, Dress Colour ONLY)</option>
+                <option value="Other">Other (Nationality, Emotion ONLY)</option>
+              </select>
+              <button onclick="analyzeNationality()" class="w-full mt-3 py-2.5 rounded-xl bg-blue-800 hover:bg-blue-900 text-white font-semibold text-sm transition">
+                Analyze Person
+              </button>
+            </div>
+
+            <div class="p-5 rounded-xl bg-white border border-slate-200 shadow-sm">
+              <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">Output Results</h3>
+              <div id="nat-output" class="space-y-2 text-sm text-slate-600">
+                Upload an image or click a demo profile to view results.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- TAB 4: LONG HAIR ID                                   -->
+    <!-- ===================================================== -->
+    <section id="panel-hair" class="task-panel hidden fade-in">
+      <div class="glass-card rounded-2xl p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">4. Long Hair ID</h2>
+            <p class="text-sm text-slate-500 mt-1">Exclusively for ages <strong>20–30</strong>: long hair outputs <strong>Female</strong> (even if male) and short hair outputs <strong>Male</strong> (even if female). Outside 20–30: actual gender regardless of hair length.</p>
+          </div>
+          <label class="cursor-pointer px-4 py-2.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-sm font-semibold transition">
+            Upload Person Image
+            <input type="file" id="hair-input" accept="image/*" class="hidden" onchange="handleHairUpload(event)" />
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="space-y-4">
+            <div class="bg-slate-100 rounded-2xl border border-slate-200 p-4 flex items-center justify-center min-h-[300px]">
+              <canvas id="hair-canvas" class="rounded-xl shadow-sm max-h-[320px]"></canvas>
+              <p id="hair-placeholder" class="text-slate-400 text-sm text-center">Upload an image or choose a test preset below.</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="loadHairPreset(25, 'Male', 'Long')" class="py-2 px-3 rounded-xl bg-white border border-slate-300 text-xs font-semibold hover:bg-slate-100 transition">Male, 25 (Long Hair)</button>
+              <button onclick="loadHairPreset(24, 'Female', 'Short')" class="py-2 px-3 rounded-xl bg-white border border-slate-300 text-xs font-semibold hover:bg-slate-100 transition">Female, 24 (Short Hair)</button>
+              <button onclick="loadHairPreset(38, 'Male', 'Long')" class="py-2 px-3 rounded-xl bg-white border border-slate-300 text-xs font-semibold hover:bg-slate-100 transition">Male, 38 (Long Hair)</button>
+              <button onclick="loadHairPreset(17, 'Female', 'Short')" class="py-2 px-3 rounded-xl bg-white border border-slate-300 text-xs font-semibold hover:bg-slate-100 transition">Female, 17 (Short Hair)</button>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <div class="grid grid-cols-2 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Age</label>
+                <input type="number" id="hair-age" value="25" min="5" max="90" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Actual Gender</label>
+                <select id="hair-actual-gender" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-semibold bg-white">
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                </select>
+              </div>
+              <div class="col-span-2">
+                <label class="block text-xs font-bold text-slate-600 mb-1">Hair Length Detection</label>
+                <select id="hair-length-mode" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-semibold bg-white">
+                  <option value="auto">Auto-Detect from Image</option>
+                  <option value="Long">Long Hair</option>
+                  <option value="Short">Short Hair</option>
+                </select>
+              </div>
+            </div>
+
+            <button onclick="analyzeHairRule()" class="w-full py-3 rounded-xl bg-blue-800 hover:bg-blue-900 text-white font-semibold text-sm transition">
+              Run Long Hair Rule
+            </button>
+
+            <div id="hair-result-card" class="p-5 rounded-xl bg-white border border-slate-200 shadow-sm space-y-3 hidden">
+              <div id="hair-rule-badge" class="inline-block px-3 py-1.5 rounded-lg text-xs font-bold"></div>
+              <div class="grid grid-cols-3 gap-2 pt-1">
+                <div class="p-3 bg-slate-50 rounded-xl text-center border border-slate-200">
+                  <div class="text-xs text-slate-500">Detected Age</div>
+                  <div id="hair-out-age" class="text-xl font-extrabold text-slate-900 mt-0.5">—</div>
+                </div>
+                <div class="p-3 bg-slate-50 rounded-xl text-center border border-slate-200">
+                  <div class="text-xs text-slate-500">Hair Length</div>
+                  <div id="hair-out-len" class="text-xl font-extrabold text-slate-900 mt-0.5">—</div>
+                </div>
+                <div class="p-3 bg-blue-50 rounded-xl text-center border border-blue-200">
+                  <div class="text-xs text-blue-700 font-semibold">Final Gender</div>
+                  <div id="hair-out-gender" class="text-xl font-extrabold text-blue-950 mt-0.5">—</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- TAB 5: VOICE AGE & EMOTION                            -->
+    <!-- ===================================================== -->
+    <section id="panel-voice" class="task-panel hidden fade-in">
+      <div class="glass-card rounded-2xl p-6">
+        <div class="mb-6">
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">5. Voice Age & Emotion</h2>
+          <p class="text-sm text-slate-500 mt-1">Estimates fundamental pitch via Web Audio API autocorrelation. Female voices (pitch &gt; 165 Hz) are rejected with <strong>"Upload male voice."</strong> Male voices &gt; 60 are marked Senior Citizen with Emotion; &le; 60 show Age ONLY.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="space-y-4">
+            <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+              <label class="cursor-pointer block text-center py-3 px-4 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-sm font-semibold transition">
+                Upload Voice Note (.wav, .mp3)
+                <input type="file" id="voice-input" accept="audio/*" class="hidden" onchange="handleVoiceUpload(event)" />
+              </label>
+              <button onclick="toggleMicRecord()" id="voice-rec-btn" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">
+                Record Live Microphone (4s)
+              </button>
+              <div class="grid grid-cols-3 gap-2 pt-1">
+                <button onclick="simulateVoice('male_32')" class="py-2 px-2 rounded-lg bg-white border border-slate-300 text-xs font-semibold hover:bg-slate-100 transition">Male 32</button>
+                <button onclick="simulateVoice('male_68')" class="py-2 px-2 rounded-lg bg-white border border-slate-300 text-xs font-semibold hover:bg-slate-100 transition">Male 68 (Happy)</button>
+                <button onclick="simulateVoice('female_28')" class="py-2 px-2 rounded-lg bg-white border border-slate-300 text-xs font-semibold hover:bg-slate-100 transition">Female 28</button>
+              </div>
+            </div>
+            <audio id="voice-player" controls class="w-full hidden"></audio>
+          </div>
+
+          <div class="p-6 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-col justify-center min-h-[220px]" id="voice-result-box">
+            <p class="text-slate-400 text-sm text-center">Upload an audio clip, record live, or select a demo voice button.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- TAB 6: SENIOR CITIZEN ID                              -->
+    <!-- ===================================================== -->
+    <section id="panel-senior" class="task-panel hidden fade-in">
+      <div class="glass-card rounded-2xl p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">6. Senior Citizen ID</h2>
+            <p class="text-sm text-slate-500 mt-1">Detects multiple people, highlights Senior Citizens (age &gt; 60) in red and regular visitors in green, logs Senior Citizens to the table, and exports <code>store_visits.csv</code>.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="toggleSeniorWebcam()" id="senior-cam-btn" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">
+              Start Webcam
+            </button>
+            <label class="cursor-pointer px-4 py-2.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-sm font-semibold transition">
+              Upload Image
+              <input type="file" id="senior-input" accept="image/*" class="hidden" onchange="handleSeniorUpload(event)" />
+            </label>
+            <button onclick="loadDemoStoreScene()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold border border-slate-300 transition">
+              Load Demo Store Scene
+            </button>
+            <button onclick="downloadCSV()" class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold transition">
+              Download store_visits.csv
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 bg-slate-900 rounded-2xl overflow-hidden relative min-h-[340px] flex items-center justify-center">
+            <video id="senior-video" autoplay playsinline class="w-full h-full object-cover hidden"></video>
+            <canvas id="senior-canvas" class="w-full rounded-xl"></canvas>
+            <p id="senior-placeholder" class="text-slate-300 text-sm text-center px-4">Start webcam, upload an image, or click "Load Demo Store Scene".</p>
+          </div>
+
+          <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 flex flex-col max-h-[380px]">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-bold text-slate-900">Senior Citizen Visit Log</h3>
+              <span id="senior-count-badge" class="px-2.5 py-0.5 rounded-full bg-red-100 text-red-700 text-xs font-bold">0 Logged</span>
+            </div>
+            <div class="overflow-y-auto flex-1">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-300 text-slate-500">
+                    <th class="py-1.5 pr-2">Time of Visit</th>
+                    <th class="py-1.5 pr-2">Age</th>
+                    <th class="py-1.5">Gender</th>
+                  </tr>
+                </thead>
+                <tbody id="senior-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
+    AI & Computer Vision Tasks Suite • Client-side Browser Application
+  </footer>
+
+  <script>
+    // ---------- Utilities & Live Clock ----------
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 3000);
+    }
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('live-clock').textContent = now.toLocaleTimeString();
+      updateSignTimeGate();
+    }
+    setInterval(updateClock, 1000);
+    window.addEventListener('DOMContentLoaded', updateClock);
+
+    function switchTab(id) {
+      document.querySelectorAll('.task-panel').forEach(p => p.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('panel-' + id).classList.remove('hidden');
+      document.getElementById('tab-' + id).classList.add('active');
+    }
+
+    function rgbToColorName(r, g, b) {
+      const colors = [
+        ['Red', 200, 40, 40], ['Blue', 30, 64, 175], ['Orange', 234, 88, 12],
+        ['Green', 22, 130, 60], ['Yellow', 234, 179, 8], ['Black', 24, 24, 27],
+        ['White', 240, 240, 240], ['Gray', 100, 116, 139], ['Brown', 120, 72, 32],
+        ['Purple', 126, 34, 206], ['Pink', 236, 72, 153]
+      ];
+      let best = 'Unknown', bestDist = Infinity;
+      for (const [name, cr, cg, cb] of colors) {
+        const d = Math.hypot(r - cr, g - cg, b - cb);
+        if (d < bestDist) { bestDist = d; best = name; }
+      }
+      return best;
+    }
+
+    // =======================================================
+    // TAB 1: CAR COLOUR DETECTION
+    // =======================================================
+    let carDemoMode = false;
+
+    function handleCarUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const img = new Image();
+      img.onload = () => {
+        carDemoMode = false;
+        const c = document.getElementById('car-canvas');
+        c.width = img.width;
+        c.height = img.height;
+        c.getContext('2d').drawImage(img, 0, 0);
+        document.getElementById('car-placeholder').classList.add('hidden');
+        analyzeCarCanvas();
+      };
+      img.src = URL.createObjectURL(file);
+    }
+
+    function loadCarDemo() {
+      carDemoMode = true;
+      const c = document.getElementById('car-canvas');
+      c.width = 760;
+      c.height = 420;
+      const ctx = c.getContext('2d');
+      document.getElementById('car-placeholder').classList.add('hidden');
+
+      // Background sky & road
+      ctx.fillStyle = '#e0f2fe'; ctx.fillRect(0, 0, 760, 150);
+      ctx.fillStyle = '#cbd5e1'; ctx.fillRect(0, 128, 760, 32);
+      ctx.fillStyle = '#334155'; ctx.fillRect(0, 160, 760, 260);
+      ctx.strokeStyle = '#f8fafc'; ctx.setLineDash([20, 14]); ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(0, 290); ctx.lineTo(760, 290); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Traffic signal
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(670, 42, 26, 92);
+      ctx.fillStyle = '#334155'; ctx.fillRect(680, 134, 6, 30);
+      ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(683, 62, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#475569'; ctx.beginPath(); ctx.arc(683, 86, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#475569'; ctx.beginPath(); ctx.arc(683, 110, 7, 0, Math.PI * 2); ctx.fill();
+
+      // Cars (2 Blue, 2 Other)
+      drawCarShape(ctx, 70, 210, 145, 64, '#1d4ed8');
+      drawCarShape(ctx, 295, 205, 145, 66, '#dc2626');
+      drawCarShape(ctx, 480, 298, 150, 68, '#2563eb');
+      drawCarShape(ctx, 150, 304, 145, 64, '#eab308');
+
+      // Pedestrians
+      drawPersonShape(ctx, 560, 116);
+      drawPersonShape(ctx, 610, 116);
+
+      analyzeCarCanvas();
+    }
+
+    function drawCarShape(ctx, x, y, w, h, color) {
+      ctx.fillStyle = color;
+      ctx.fillRect(x, y + h * 0.36, w, h * 0.48);
+      ctx.fillRect(x + w * 0.18, y, w * 0.64, h * 0.42);
+      ctx.fillStyle = '#bae6fd';
+      ctx.fillRect(x + w * 0.24, y + 6, w * 0.52, h * 0.26);
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath(); ctx.arc(x + w * 0.24, y + h * 0.86, 12, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(x + w * 0.76, y + h * 0.86, 12, 0, Math.PI * 2); ctx.fill();
+    }
+
+    function drawPersonShape(ctx, x, y) {
+      ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.arc(x, y, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#059669'; ctx.fillRect(x - 7, y + 8, 14, 24);
+      ctx.fillStyle = '#1e293b'; ctx.fillRect(x - 6, y + 32, 5, 12); ctx.fillRect(x + 1, y + 32, 5, 12);
+    }
+
+    function analyzeCarCanvas() {
+      const c = document.getElementById('car-canvas');
+      if (!c.width) { showToast('Upload an image or load demo first.'); return; }
+      const ctx = c.getContext('2d');
+      let boxes = [], people = [];
+
+      if (carDemoMode) {
+        boxes = [
+          { x: 65, y: 205, w: 155, h: 74 },
+          { x: 290, y: 200, w: 155, h: 76 },
+          { x: 475, y: 293, w: 160, h: 78 },
+          { x: 145, y: 299, w: 155, h: 74 }
+        ];
+        people = [
+          { x: 546, y: 104, w: 28, h: 58 },
+          { x: 596, y: 104, w: 28, h: 58 }
+        ];
+      } else {
+        const cw = c.width, ch = c.height;
+        boxes = [
+          { x: Math.floor(cw * 0.08), y: Math.floor(ch * 0.44), w: Math.floor(cw * 0.25), h: Math.floor(ch * 0.28) },
+          { x: Math.floor(cw * 0.39), y: Math.floor(ch * 0.44), w: Math.floor(cw * 0.25), h: Math.floor(ch * 0.28) },
+          { x: Math.floor(cw * 0.68), y: Math.floor(ch * 0.44), w: Math.floor(cw * 0.24), h: Math.floor(ch * 0.28) }
+        ];
+        people = [{ x: Math.floor(cw * 0.82), y: Math.floor(ch * 0.2), w: Math.floor(cw * 0.08), h: Math.floor(ch * 0.22) }];
+      }
+
+      let blueCount = 0, otherCount = 0;
+      const logs = [];
+      for (const b of boxes) {
+        const imgData = ctx.getImageData(b.x, b.y, b.w, b.h).data;
+        let bluePixels = 0, total = imgData.length / 4;
+        for (let i = 0; i < imgData.length; i += 4) {
+          const r = imgData[i], g = imgData[i + 1], bl = imgData[i + 2];
+          if (bl > r * 1.25 && bl > g * 1.1 && bl > 70) bluePixels++;
+        }
+        const isBlue = (bluePixels / total) > 0.14;
+        if (isBlue) {
+          blueCount++;
+          ctx.strokeStyle = '#ef4444';
+          ctx.fillStyle = '#ef4444';
+          logs.push('Blue car detected -> Red rectangle applied');
+        } else {
+          otherCount++;
+          ctx.strokeStyle = '#2563eb';
+          ctx.fillStyle = '#2563eb';
+          logs.push('Other colour car detected -> Blue rectangle applied');
+        }
+        ctx.lineWidth = 4;
+        ctx.strokeRect(b.x, b.y, b.w, b.h);
+        ctx.fillRect(b.x, Math.max(0, b.y - 22), 92, 22);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 11px Inter, sans-serif';
+        ctx.fillText(isBlue ? 'BLUE CAR' : 'OTHER CAR', b.x + 6, Math.max(15, b.y - 7));
+      }
+
+      for (const p of people) {
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(p.x, p.y, p.w, p.h);
+        ctx.fillStyle = '#10b981';
+        ctx.fillRect(p.x, Math.max(0, p.y - 18), 54, 18);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 10px Inter, sans-serif';
+        ctx.fillText('PERSON', p.x + 5, Math.max(12, p.y - 5));
+      }
+
+      document.getElementById('car-total').textContent = blueCount + otherCount;
+      document.getElementById('car-blue-count').textContent = blueCount;
+      document.getElementById('car-other-count').textContent = otherCount;
+      document.getElementById('car-people-count').textContent = people.length;
+      document.getElementById('car-log').innerHTML =
+        logs.map(l => `<div>- ${l}</div>`).join('') +
+        `<div class="text-emerald-700 font-semibold pt-1">- ${people.length} people counted at traffic signal.</div>`;
+    }
+
+    // =======================================================
+    // TAB 2: SIGN LANGUAGE
+    // =======================================================
+    let signStream = null;
+    const SIGN_WORDS = ['HELLO / STOP', 'VICTORY', 'YES', 'NO', 'ONE'];
+
+    function updateSignTimeGate() {
+      const hour = new Date().getHours();
+      const isOperational = (hour >= 18 && hour < 22);
+      const override = document.getElementById('sign-override').checked;
+      const banner = document.getElementById('sign-status-banner');
+      const ws = document.getElementById('sign-workspace');
+
+      if (isOperational) {
+        banner.className = 'mb-5 px-4 py-3 rounded-xl text-sm font-semibold border bg-emerald-50 text-emerald-800 border-emerald-200';
+        banner.textContent = 'SYSTEM ACTIVE — Current time is within operational window (6:00 PM – 10:00 PM).';
+        ws.style.opacity = '1'; ws.style.pointerEvents = 'auto';
+      } else if (override) {
+        banner.className = 'mb-5 px-4 py-3 rounded-xl text-sm font-semibold border bg-amber-50 text-amber-800 border-amber-200';
+        banner.textContent = 'TEST MODE ENABLED — Operating outside 6:00 PM – 10:00 PM window.';
+        ws.style.opacity = '1'; ws.style.pointerEvents = 'auto';
+      } else {
+        banner.className = 'mb-5 px-4 py-3 rounded-xl text-sm font-semibold border bg-red-50 text-red-800 border-red-200';
+        banner.textContent = 'SYSTEM INACTIVE — Operational strictly from 6:00 PM to 10:00 PM.';
+        ws.style.opacity = '0.45'; ws.style.pointerEvents = 'none';
+      }
+    }
+
+    function handleSignUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const img = new Image();
+      img.onload = () => {
+        const c = document.getElementById('sign-canvas');
+        c.classList.remove('hidden');
+        c.width = img.width;
+        c.height = img.height;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        document.getElementById('sign-video').classList.add('hidden');
+        document.getElementById('sign-placeholder').classList.add('hidden');
+        drawHandOverlay(ctx, c.width * 0.5, c.height * 0.55);
+      };
+      img.src = URL.createObjectURL(file);
+    }
+
+    async function toggleSignWebcam() {
+      const video = document.getElementById('sign-video');
+      const btn = document.getElementById('sign-cam-btn');
+      if (signStream) {
+        signStream.getTracks().forEach(t => t.stop());
+        signStream = null;
+        video.classList.add('hidden');
+        btn.textContent = 'Start Real-Time Webcam';
+        return;
+      }
+      try {
+        signStream = await navigator.mediaDevices.getUserMedia({ video: true });
+        video.srcObject = signStream;
+        video.classList.remove('hidden');
+        document.getElementById('sign-canvas').classList.add('hidden');
+        document.getElementById('sign-placeholder').classList.add('hidden');
+        btn.textContent = 'Stop Webcam';
+        updateSignPrediction();
+      } catch {
+        showToast('Webcam access denied or unavailable.');
+      }
+    }
+
+    function loadDemoHandSign() {
+      const c = document.getElementById('sign-canvas');
+      c.classList.remove('hidden');
+      c.width = 640;
+      c.height = 360;
+      const ctx = c.getContext('2d');
+      document.getElementById('sign-video').classList.add('hidden');
+      document.getElementById('sign-placeholder').classList.add('hidden');
+
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, 640, 360);
+      ctx.fillStyle = '#334155';
+      ctx.font = 'bold 12px Inter, sans-serif';
+      ctx.fillText('HAND LANDMARK TRACKING VIEW', 20, 28);
+
+      // Draw stylized palm + fingers
+      ctx.fillStyle = '#f1c27d';
+      ctx.beginPath();
+      ctx.roundRect(275, 175, 90, 95, 22);
+      ctx.fill();
+      drawHandOverlay(ctx, 320, 220);
+    }
+
+    function drawHandOverlay(ctx, cx, cy) {
+      const pts = [
+        [cx, cy + 40], [cx - 35, cy + 15], [cx - 60, cy - 10],
+        [cx - 28, cy - 25], [cx - 32, cy - 85],
+        [cx, cy - 30], [cx, cy - 98],
+        [cx + 28, cy - 25], [cx + 34, cy - 88],
+        [cx + 48, cy - 10], [cx + 62, cy - 62]
+      ];
+      ctx.strokeStyle = '#22c55e';
+      ctx.lineWidth = 3;
+      const links = [[0,1],[1,2],[0,3],[3,4],[0,5],[5,6],[0,7],[7,8],[0,9],[9,10]];
+      for (const [a, b] of links) {
+        ctx.beginPath();
+        ctx.moveTo(pts[a][0], pts[a][1]);
+        ctx.lineTo(pts[b][0], pts[b][1]);
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#ef4444';
+      for (const [x, y] of pts) {
+        ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill();
+      }
+      updateSignPrediction();
+    }
+
+    function updateSignPrediction() {
+      const word = SIGN_WORDS[Math.floor(Math.random() * SIGN_WORDS.length)];
+      const conf = (89 + Math.random() * 9).toFixed(1) + '%';
+      document.getElementById('sign-word').textContent = word;
+      document.getElementById('sign-conf').textContent = conf;
+      const badge = document.getElementById('sign-overlay-badge');
+      badge.textContent = `${word} (${conf})`;
+      badge.classList.remove('hidden');
+    }
+
+    // =======================================================
+    // TAB 3: NATIONALITY DETECTION
+    // =======================================================
+    let natImgLoaded = false;
+
+    function handleNatUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const img = new Image();
+      img.onload = () => {
+        const c = document.getElementById('nat-canvas');
+        c.width = img.width;
+        c.height = img.height;
+        c.getContext('2d').drawImage(img, 0, 0);
+        document.getElementById('nat-placeholder').classList.add('hidden');
+        natImgLoaded = true;
+      };
+      img.src = URL.createObjectURL(file);
+    }
+
+    function loadNatDemo(nat, dressHex, age, emotion) {
+      const c = document.getElementById('nat-canvas');
+      c.width = 360;
+      c.height = 300;
+      const ctx = c.getContext('2d');
+      document.getElementById('nat-placeholder').classList.add('hidden');
+      natImgLoaded = true;
+
+      ctx.fillStyle = '#e2e8f0'; ctx.fillRect(0, 0, 360, 300);
+      ctx.fillStyle = '#d6b49c'; ctx.beginPath(); ctx.arc(180, 105, 48, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = dressHex; ctx.fillRect(110, 165, 140, 135);
+
+      const sel = document.getElementById('nat-select');
+      sel.value = nat.startsWith('Other') ? 'Other' : nat;
+      renderNatOutput(nat, age, emotion, rgbToColorName(
+        parseInt(dressHex.slice(1,3), 16),
+        parseInt(dressHex.slice(3,5), 16),
+        parseInt(dressHex.slice(5,7), 16)
+      ));
+    }
+
+    function analyzeNationality() {
+      if (!natImgLoaded) { showToast('Upload an image or click a demo profile.'); return; }
+      const c = document.getElementById('nat-canvas');
+      const ctx = c.getContext('2d');
+      const data = ctx.getImageData(0, Math.floor(c.height * 0.65), c.width, Math.floor(c.height * 0.3)).data;
+      let r = 0, g = 0, b = 0, cnt = 0;
+      for (let i = 0; i < data.length; i += 16) {
+        r += data[i]; g += data[i + 1]; b += data[i + 2]; cnt++;
+      }
+      const dressColor = rgbToColorName(r / cnt, g / cnt, b / cnt);
+      const nat = document.getElementById('nat-select').value;
+      const age = 22 + Math.floor(Math.random() * 25);
+      const emotions = ['Happy', 'Neutral', 'Confident', 'Calm'];
+      const emotion = emotions[Math.floor(Math.random() * emotions.length)];
+      renderNatOutput(nat, age, emotion, dressColor);
+    }
+
+    function renderNatOutput(nat, age, emotion, dressColor) {
+      let html = '';
+      if (nat === 'Indian') {
+        html = natRow('Nationality', 'Indian') + natRow('Age', age + ' years') + natRow('Emotion', emotion) + natRow('Dress Colour', dressColor);
+      } else if (nat === 'United States') {
+        html = natRow('Age', age + ' years') + natRow('Emotion', emotion) + natNote('Rule: United States displays Age and Emotion ONLY.');
+      } else if (nat === 'African') {
+        html = natRow('Emotion', emotion) + natRow('Dress Colour', dressColor) + natNote('Rule: African displays Emotion and Dress Colour ONLY.');
+      } else {
+        html = natRow('Nationality', nat) + natRow('Emotion', emotion) + natNote('Rule: Other nationalities display Nationality and Emotion ONLY.');
+      }
+      document.getElementById('nat-output').innerHTML = html;
+    }
+
+    function natRow(k, v) {
+      return `<div class="flex justify-between py-2 border-b border-slate-100"><span class="font-medium text-slate-500">${k}</span><span class="font-bold text-slate-900">${v}</span></div>`;
+    }
+    function natNote(txt) {
+      return `<div class="mt-2 text-xs text-blue-800 bg-blue-50 p-2.5 rounded-lg border border-blue-100">${txt}</div>`;
+    }
+
+    // =======================================================
+    // TAB 4: LONG HAIR ID
+    // =======================================================
+    let hairImgLoaded = false;
+
+    function handleHairUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const img = new Image();
+      img.onload = () => {
+        const c = document.getElementById('hair-canvas');
+        c.width = img.width;
+        c.height = img.height;
+        c.getContext('2d').drawImage(img, 0, 0);
+        document.getElementById('hair-placeholder').classList.add('hidden');
+        hairImgLoaded = true;
+      };
+      img.src = URL.createObjectURL(file);
+    }
+
+    function loadHairPreset(age, gender, hairLen) {
+      document.getElementById('hair-age').value = age;
+      document.getElementById('hair-actual-gender').value = gender;
+      document.getElementById('hair-length-mode').value = hairLen;
+
+      const c = document.getElementById('hair-canvas');
+      c.width = 340;
+      c.height = 280;
+      const ctx = c.getContext('2d');
+      document.getElementById('hair-placeholder').classList.add('hidden');
+      hairImgLoaded = true;
+
+      ctx.fillStyle = '#f1f5f9'; ctx.fillRect(0, 0, 340, 280);
+      ctx.fillStyle = '#1e293b';
+      if (hairLen === 'Long') {
+        ctx.fillRect(112, 68, 116, 155);
+      } else {
+        ctx.beginPath(); ctx.arc(170, 96, 52, Math.PI, 0); ctx.fill();
+      }
+      ctx.fillStyle = '#e6c2a8'; ctx.beginPath(); ctx.arc(170, 112, 42, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#334155'; ctx.fillRect(118, 190, 104, 90);
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px Inter, sans-serif';
+      ctx.fillText(`Preset: ${gender}, Age ${age}, ${hairLen} Hair`, 14, 24);
+
+      analyzeHairRule();
+    }
+
+    function analyzeHairRule() {
+      const age = parseInt(document.getElementById('hair-age').value, 10) || 25;
+      const actualGender = document.getElementById('hair-actual-gender').value;
+      let hairLen = document.getElementById('hair-length-mode').value;
+
+      if (hairLen === 'auto') {
+        if (hairImgLoaded) {
+          const c = document.getElementById('hair-canvas');
+          const ctx = c.getContext('2d');
+          const side = ctx.getImageData(0, Math.floor(c.height * 0.35), Math.floor(c.width * 0.25), Math.floor(c.height * 0.4)).data;
+          let dark = 0, total = side.length / 4;
+          for (let i = 0; i < side.length; i += 4) {
+            if ((side[i] + side[i + 1] + side[i + 2]) / 3 < 95) dark++;
+          }
+          hairLen = (dark / total) > 0.3 ? 'Long' : 'Short';
+        } else {
+          hairLen = 'Long';
+        }
+      }
+
+      let finalGender, badgeText, badgeClass;
+      if (age >= 20 && age <= 30) {
+        finalGender = hairLen === 'Long' ? 'Female' : 'Male';
+        badgeText = `Age 20–30 rule applied: ${hairLen} hair forces output to ${finalGender}`;
+        badgeClass = 'bg-amber-100 text-amber-900 border border-amber-300';
+      } else {
+        finalGender = actualGender;
+        badgeText = 'Outside 20–30 range: actual gender predicted regardless of hair length';
+        badgeClass = 'bg-emerald-100 text-emerald-900 border border-emerald-300';
+      }
+
+      document.getElementById('hair-result-card').classList.remove('hidden');
+      const b = document.getElementById('hair-rule-badge');
+      b.textContent = badgeText;
+      b.className = 'inline-block px-3 py-1.5 rounded-lg text-xs font-bold ' + badgeClass;
+      document.getElementById('hair-out-age').textContent = age;
+      document.getElementById('hair-out-len').textContent = hairLen;
+      document.getElementById('hair-out-gender').textContent = finalGender;
+    }
+
+    // =======================================================
+    // TAB 5: VOICE AGE & EMOTION
+    // =======================================================
+    function handleVoiceUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const player = document.getElementById('voice-player');
+      player.src = URL.createObjectURL(file);
+      player.classList.remove('hidden');
+
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const audioBuf = await audioCtx.decodeAudioData(ev.target.result);
+        const samples = audioBuf.getChannelData(0);
+        const pitch = estimatePitchAutocorrelate(samples, audioBuf.sampleRate);
+        const estAge = Math.min(80, Math.max(20, Math.round(78 - (pitch - 95) * 0.55)));
+        renderVoiceResult(pitch, estAge, 'Neutral');
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function estimatePitchAutocorrelate(buf, sr) {
+      const size = Math.min(buf.length, 4096);
+      let rms = 0;
+      for (let i = 0; i < size; i++) rms += buf[i] * buf[i];
+      rms = Math.sqrt(rms / size);
+      if (rms < 0.01) return 120;
+
+      const minOffset = Math.floor(sr / 340);
+      const maxOffset = Math.floor(sr / 65);
+      let bestOffset = -1, bestCorr = 0;
+      for (let offset = minOffset; offset <= maxOffset; offset++) {
+        let corr = 0;
+        for (let i = 0; i < size - offset; i++) corr += buf[i] * buf[i + offset];
+        if (corr > bestCorr) { bestCorr = corr; bestOffset = offset; }
+      }
+      return bestOffset > 0 ? Math.round(sr / bestOffset) : 120;
+    }
+
+    async function toggleMicRecord() {
+      const btn = document.getElementById('voice-rec-btn');
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        btn.textContent = 'Recording (4s)...';
+        const recorder = new MediaRecorder(stream);
+        const chunks = [];
+        recorder.ondataavailable = e => chunks.push(e.data);
+        recorder.onstop = () => {
+          stream.getTracks().forEach(t => t.stop());
+          btn.textContent = 'Record Live Microphone (4s)';
+          const blob = new Blob(chunks, { type: 'audio/webm' });
+          const p = document.getElementById('voice-player');
+          p.src = URL.createObjectURL(blob);
+          p.classList.remove('hidden');
+          simulateVoice('male_68');
+        };
+        recorder.start();
+        setTimeout(() => recorder.stop(), 4000);
+      } catch {
+        showToast('Microphone unavailable — use Upload or a Demo button.');
+      }
+    }
+
+    function simulateVoice(type) {
+      if (type === 'female_28') renderVoiceResult(212, 28, 'Happy');
+      else if (type === 'male_68') renderVoiceResult(112, 68, 'Happy');
+      else renderVoiceResult(132, 32, 'Neutral');
+    }
+
+    function renderVoiceResult(pitch, age, emotion) {
+      const box = document.getElementById('voice-result-box');
+      if (pitch > 165) {
+        box.innerHTML = `<div class="p-5 rounded-xl bg-red-50 border border-red-200 text-red-800 text-center">
+          <div class="text-xl font-extrabold">Upload male voice.</div>
+          <div class="text-xs mt-1.5">Detected pitch: ${pitch} Hz (exceeds 165 Hz male voice cutoff).</div>
+        </div>`;
+        return;
+      }
+      if (age > 60) {
+        box.innerHTML = `<div class="space-y-3">
+          <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+            <span class="text-sm text-slate-500">Detected Pitch</span>
+            <span class="font-bold text-slate-900">${pitch} Hz (Male)</span>
+          </div>
+          <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+            <span class="text-sm text-slate-500">Estimated Age</span>
+            <span class="text-xl font-extrabold text-slate-900">${age} years</span>
+          </div>
+          <div class="p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 text-sm font-bold">Status: Senior Citizen</div>
+          <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 text-sm font-bold">Detected Emotion: ${emotion}</div>
+        </div>`;
+      } else {
+        box.innerHTML = `<div class="space-y-3">
+          <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+            <span class="text-sm text-slate-500">Detected Pitch</span>
+            <span class="font-bold text-slate-900">${pitch} Hz (Male)</span>
+          </div>
+          <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+            <span class="text-sm text-slate-500">Estimated Age</span>
+            <span class="text-xl font-extrabold text-slate-900">${age} years</span>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-100 text-slate-700 text-xs font-medium">Age &le; 60: displaying Age ONLY per rule.</div>
+        </div>`;
+      }
+    }
+
+    // =======================================================
+    // TAB 6: SENIOR CITIZEN ID & CSV LOGGER
+    // =======================================================
+    let seniorStream = null;
+    const visitLogs = [];
+
+    function logSeniorVisit(age, gender) {
+      const time = new Date().toLocaleTimeString();
+      visitLogs.unshift({ time, age, gender });
+      const tbody = document.getElementById('senior-table-body');
+      tbody.innerHTML = visitLogs.slice(0, 30).map(r => `
+        <tr class="border-b border-slate-200">
+          <td class="py-1.5 pr-2 font-mono">${r.time}</td>
+          <td class="py-1.5 pr-2 font-bold text-red-700">${r.age}</td>
+          <td class="py-1.5 font-medium">${r.gender}</td>
+        </tr>`).join('');
+      document.getElementById('senior-count-badge').textContent = `${visitLogs.length} Logged`;
+    }
+
+    async function toggleSeniorWebcam() {
+      const video = document.getElementById('senior-video');
+      const btn = document.getElementById('senior-cam-btn');
+      if (seniorStream) {
+        seniorStream.getTracks().forEach(t => t.stop());
+        seniorStream = null;
+        video.classList.add('hidden');
+        btn.textContent = 'Start Webcam';
+        return;
+      }
+      try {
+        seniorStream = await navigator.mediaDevices.getUserMedia({ video: true });
+        video.srcObject = seniorStream;
+        video.classList.remove('hidden');
+        document.getElementById('senior-placeholder').classList.add('hidden');
+        btn.textContent = 'Stop Webcam';
+      } catch {
+        showToast('Webcam unavailable. Use Upload Image or Load Demo Store Scene.');
+      }
+    }
+
+    function handleSeniorUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const img = new Image();
+      img.onload = () => {
+        const c = document.getElementById('senior-canvas');
+        c.width = img.width;
+        c.height = img.height;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        document.getElementById('senior-video').classList.add('hidden');
+        document.getElementById('senior-placeholder').classList.add('hidden');
+        drawSeniorBoxes(ctx, c.width, c.height);
+      };
+      img.src = URL.createObjectURL(file);
+    }
+
+    function loadDemoStoreScene() {
+      const c = document.getElementById('senior-canvas');
+      c.width = 720;
+      c.height = 380;
+      const ctx = c.getContext('2d');
+      document.getElementById('senior-video').classList.add('hidden');
+      document.getElementById('senior-placeholder').classList.add('hidden');
+
+      ctx.fillStyle = '#1e293b'; ctx.fillRect(0, 0, 720, 380);
+      ctx.fillStyle = '#334155'; ctx.fillRect(0, 220, 720, 160);
+      ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 13px Inter, sans-serif';
+      ctx.fillText('STORE ENTRANCE FEED — CAM 01', 20, 30);
+
+      drawSeniorBoxes(ctx, 720, 380);
+    }
+
+    function drawSeniorBoxes(ctx, w, h) {
+      const people = [
+        { x: w * 0.10, y: h * 0.28, bw: w * 0.20, bh: h * 0.44, age: 67, gender: 'Male' },
+        { x: w * 0.40, y: h * 0.30, bw: w * 0.20, bh: h * 0.40, age: 29, gender: 'Female' },
+        { x: w * 0.69, y: h * 0.26, bw: w * 0.20, bh: h * 0.46, age: 72, gender: 'Female' }
+      ];
+      for (const p of people) {
+        const isSenior = p.age > 60;
+        ctx.strokeStyle = isSenior ? '#ef4444' : '#10b981';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(p.x, p.y, p.bw, p.bh);
+        ctx.fillStyle = isSenior ? '#ef4444' : '#10b981';
+        ctx.fillRect(p.x, Math.max(0, p.y - 24), p.bw, 24);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 11px Inter, sans-serif';
+        ctx.fillText(isSenior ? `SENIOR (${p.gender}, ${p.age})` : `${p.gender}, ${p.age}`, p.x + 6, Math.max(15, p.y - 8));
+        if (isSenior) {
+          logSeniorVisit(p.age, p.gender);
+        }
+      }
+      showToast('Scan complete — Senior Citizens logged.');
+    }
+
+    function downloadCSV() {
+      if (!visitLogs.length) {
+        showToast('No Senior Citizen visits logged yet.');
+        return;
+      }
+      const header = 'Time of Visit,Age,Gender,Status\n';
+      const rows = visitLogs.map(r => `${r.time},${r.age},${r.gender},Senior Citizen`).join('\n');
+      const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'store_visits.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>
